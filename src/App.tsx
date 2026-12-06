@@ -21,6 +21,7 @@ import {
   KITCHEN_DISPLAY_PHONE,
   PACKING_CHARGE,
   buildWhatsAppUrl,
+  type OrderMode,
 } from './data/kitchenConfig';
 import { MenuItemCard } from './components/MenuItemCard';
 import { OrderBagDrawer, type CartItem } from './components/OrderBagDrawer';
@@ -52,6 +53,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('all');
   const [dietaryFilter, setDietaryFilter] = useState<DietaryFilter>('all');
+  const [orderMode, setOrderMode] = useState<OrderMode>('delivery');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
@@ -272,7 +274,7 @@ export default function App() {
                   <p className="text-xs sm:text-sm font-medium text-[#E6C97A] tracking-wide">
                     <span>Dombivli West, Thane</span>
                     <span aria-hidden="true" className="mx-2 text-white/40">·</span>
-                    <span>South Indian Tiffin, Curries &amp; Fast Food</span>
+                    <span>Take-Away &amp; Home Delivery Only</span>
                   </p>
 
                   <h1
@@ -318,9 +320,9 @@ export default function App() {
               {/* 4-Column Summary Strip below Hero Split */}
               <div className="mt-12 pt-8 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
-                  <p className="text-xs font-medium text-[#D6CCBD]">Location</p>
+                  <p className="text-xs font-medium text-[#D6CCBD]">Available Modes</p>
                   <p className="mt-1 text-sm font-semibold text-[#FAF9F6]">
-                    Dombivli West, Thane
+                    Take-Away &amp; Home Delivery Only
                   </p>
                 </div>
                 <div>
@@ -365,8 +367,8 @@ export default function App() {
                 </h2>
               </div>
 
-              {/* Search & Dietary Controls */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {/* Search, Order Mode & Dietary Controls */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <div className="relative flex-1 sm:w-64">
                   <Search
                     className="w-4 h-4 text-[#7A6D63] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -390,6 +392,32 @@ export default function App() {
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
+                </div>
+
+                <div
+                  className="inline-flex items-center p-1 bg-black/45 backdrop-blur-md border border-white/20 rounded-lg shrink-0"
+                  role="group"
+                  aria-label="Select order mode (Take-Away or Home Delivery only)"
+                >
+                  {(
+                    [
+                      { id: 'delivery', label: 'Home Delivery' },
+                      { id: 'takeaway', label: 'Take-Away' },
+                    ] as const
+                  ).map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setOrderMode(mode.id)}
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        orderMode === mode.id
+                          ? 'bg-[#E5C16C] text-[#1E140E] shadow-sm'
+                          : 'text-[#EAE2D6] hover:text-white'
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
                 </div>
 
                 <div
@@ -503,13 +531,13 @@ export default function App() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div className="lg:col-span-6">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#E6C97A]">
-                    Visit or Order Locally
+                    Take-Away &amp; Home Delivery Only
                   </p>
                   <h2 className="mt-1.5 font-display text-3xl font-bold text-[#FAF9F6] text-balance drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
                     Royal Kitchen, Dombivli West
                   </h2>
                   <p className="mt-3 text-sm sm:text-base text-[#EAE2D6] leading-relaxed max-w-xl">
-                    Serving Dombivli West with fresh South Indian breakfast tiffins, crispy dosas, homestyle chapatis &amp; parottas, rich 250 g and 500 g curries, biryanis, snacks, and hot beverages every day.
+                    Serving Dombivli West exclusively via Take-Away counter pickup and Home Delivery (no dine-in seating). Enjoy fresh South Indian breakfast tiffins, crispy dosas, homestyle chapatis &amp; parottas, rich 250 g and 500 g curries, biryanis, snacks, and hot beverages every day.
                   </p>
 
                   <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 pt-6 border-t border-white/15">
@@ -558,7 +586,7 @@ export default function App() {
                   </div>
 
                   <div id="payment" className="mt-6">
-                    <PaymentQrCard />
+                    <PaymentQrCard fulfillment={orderMode} />
                   </div>
                 </div>
 
@@ -658,6 +686,8 @@ export default function App() {
           isOpen={isBagOpen}
           onClose={() => setIsBagOpen(false)}
           items={cart}
+          orderMode={orderMode}
+          onOrderModeChange={setOrderMode}
           onUpdateQuantity={handleUpdateQuantity}
           onRemoveItem={handleRemoveItem}
           onClearCart={handleClearCart}

@@ -13,6 +13,8 @@ export const KITCHEN_DEFAULT_QR_IMAGE = '';
 const PAYMENT_STORAGE_KEY = 'royal_kitchen_payment_config_v1';
 const GEOFENCE_STORAGE_KEY = 'royal_kitchen_geofence_v1';
 
+export type OrderMode = 'delivery' | 'takeaway';
+
 export interface KitchenPaymentConfig {
   upiId: string;
   qrImageDataUrl: string;

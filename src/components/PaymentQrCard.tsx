@@ -20,6 +20,7 @@ import {
   loadPaymentConfig,
   savePaymentConfig,
   type KitchenPaymentConfig,
+  type OrderMode,
 } from '../data/kitchenConfig';
 
 interface PaymentQrCardProps {
@@ -29,7 +30,7 @@ interface PaymentQrCardProps {
   customerName?: string;
   customerPhone?: string;
   customerAddress?: string;
-  fulfillment?: 'delivery' | 'pickup';
+  fulfillment?: OrderMode;
   orderNumber?: string;
 }
 
@@ -206,12 +207,14 @@ export function PaymentQrCard({
       trimmedName || trimmedPhone
         ? `Customer: ${[trimmedName, trimmedPhone].filter(Boolean).join(' · ')}`
         : '',
-      fulfillment === 'pickup'
-        ? 'Mode: Self Pickup at Royal Kitchen Counter'
+      fulfillment === 'takeaway'
+        ? 'Order Mode: Take-Away (Royal Kitchen Counter, Dombivli West)'
         : trimmedAddress
-          ? `Proper Delivery Address: ${trimmedAddress}`
-          : 'Proper Delivery Address: [Please enter Flat / Wing, Building, Road & Landmark]',
-      gpsCoords ? `Live Location Pin: ${buildGoogleMapsPinUrl(gpsCoords.lat, gpsCoords.lng)}` : '',
+          ? `Order Mode: Home Delivery\nProper Delivery Address: ${trimmedAddress}`
+          : 'Order Mode: Home Delivery\nProper Delivery Address: [Please enter Flat / Wing, Building, Road & Landmark]',
+      gpsCoords && fulfillment !== 'takeaway'
+        ? `Live Location Pin: ${buildGoogleMapsPinUrl(gpsCoords.lat, gpsCoords.lng)}`
+        : '',
       '',
       'Sharing my payment screenshot along with this address.',
     ].filter((line, idx, arr) => {
@@ -465,10 +468,14 @@ export function PaymentQrCard({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-semibold text-[#33251D]">
-                    After Payment: Send Proper Address on WhatsApp
+                    {fulfillment === 'takeaway'
+                      ? 'After Payment: Confirm Take-Away on WhatsApp'
+                      : 'After Payment: Send Proper Address on WhatsApp'}
                   </h4>
                   <p className="text-[11px] sm:text-xs text-[#665B54] leading-snug mt-0.5">
-                    Share your complete Flat / Building, Road &amp; Landmark directly to {KITCHEN_DISPLAY_PHONE}.
+                    {fulfillment === 'takeaway'
+                      ? `Share your payment screenshot on WhatsApp (${KITCHEN_DISPLAY_PHONE}) before collecting your Take-Away order.`
+                      : `Share your complete Flat / Building, Road & Landmark directly to ${KITCHEN_DISPLAY_PHONE} for Home Delivery.`}
                   </p>
                 </div>
               </div>
@@ -476,15 +483,15 @@ export function PaymentQrCard({
                 href={postPaymentWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Send delivery address on Royal Kitchen WhatsApp"
-                title="Send Delivery Address on WhatsApp"
+                aria-label="Send order confirmation on Royal Kitchen WhatsApp"
+                title="Send Confirmation on WhatsApp"
                 className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#256D3F] text-white hover:bg-[#1E5933] transition-colors shrink-0"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
 
-            {fulfillment !== 'pickup' && (
+            {fulfillment !== 'takeaway' && (
               <div className="space-y-2.5">
                 {!compact && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -562,8 +569,8 @@ export function PaymentQrCard({
             >
               <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>
-                {fulfillment === 'pickup'
-                  ? 'Send Payment Screenshot on WhatsApp'
+                {fulfillment === 'takeaway'
+                  ? 'Send Take-Away Payment Screenshot on WhatsApp'
                   : 'Send Payment & Proper Address on WhatsApp'}
               </span>
               <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />

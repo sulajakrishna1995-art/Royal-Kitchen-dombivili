@@ -561,8 +561,8 @@ export function KitchenGeofenceMap() {
           }`}
         >
           {customerCheck.insideGeofence
-            ? `Inside Royal Kitchen geofence (${customerCheck.distanceMeters} m away). Delivery charges are excluded and billed separately as actuals.`
-            : `Outside current geofence (${(customerCheck.distanceMeters / 1000).toFixed(2)} km away). Contact Royal Kitchen on WhatsApp to confirm delivery availability.`}
+            ? `Inside Royal Kitchen Home Delivery geofence (${customerCheck.distanceMeters} m away). Delivery charges are excluded and billed separately as actuals, or choose Take-Away.`
+            : `Outside Home Delivery geofence (${(customerCheck.distanceMeters / 1000).toFixed(2)} km away). Take-Away is available, or contact Royal Kitchen on WhatsApp to confirm delivery.`}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import {
   KITCHEN_DISPLAY_PHONE,
   PACKING_CHARGE,
   buildWhatsAppUrl,
+  type OrderMode,
 } from '../data/kitchenConfig';
 import { PaymentQrCard } from './PaymentQrCard';
 
@@ -19,6 +20,8 @@ interface OrderBagDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   items: CartItem[];
+  orderMode: OrderMode;
+  onOrderModeChange: (mode: OrderMode) => void;
   onUpdateQuantity: (itemId: string, variantId: string | undefined, delta: number) => void;
   onRemoveItem: (key: string) => void;
   onClearCart: () => void;
@@ -28,7 +31,7 @@ interface ConfirmedOrder {
   orderNumber: string;
   customerName: string;
   phone: string;
-  fulfillment: 'delivery' | 'pickup';
+  fulfillment: OrderMode;
   address: string;
   notes: string;
   lines: { label: string; quantity: number; lineTotal: number }[];
@@ -41,11 +44,13 @@ export function OrderBagDrawer({
   isOpen,
   onClose,
   items,
+  orderMode,
+  onOrderModeChange,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
 }: OrderBagDrawerProps) {
-  const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
+  const fulfillment = orderMode;
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -120,15 +125,15 @@ export function OrderBagDrawer({
       `Royal Kitchen (Dombivli West) — Order ${order.orderNumber}`,
       `Customer: ${order.customerName} (${order.phone})`,
       order.fulfillment === 'delivery'
-        ? `Delivery Address: ${order.address}`
-        : 'Pickup: Royal Kitchen Counter, Dombivli West',
+        ? `Mode: Home Delivery — ${order.address}`
+        : 'Mode: Take-Away (Royal Kitchen Counter, Dombivli West)',
       '',
       ...order.lines.map((l) => `${l.quantity}x ${l.label} — ₹${l.lineTotal}`),
       '',
       `Item Subtotal: ₹${order.itemsSubtotal}`,
       `Packing Charges: ₹${order.packingCharge}`,
       `Delivery Charge: ${
-        order.fulfillment === 'delivery' ? 'Excluded (Payable separately)' : 'Self Pickup (₹0)'
+        order.fulfillment === 'delivery' ? 'Excluded (Payable separately)' : 'Take-Away (₹0)'
       }`,
       `Total Payable: ₹${order.total}`,
       order.notes ? `Note: ${order.notes}` : '',
@@ -165,7 +170,7 @@ export function OrderBagDrawer({
 
     const message = [
       'Royal Kitchen (Dombivli West) — New Order',
-      `Mode: ${fulfillment === 'delivery' ? 'Local Delivery' : 'Self Pickup'}`,
+      `Mode: ${fulfillment === 'delivery' ? 'Home Delivery' : 'Take-Away'}`,
       trimmedName ? `Name: ${trimmedName}` : '',
       trimmedPhone ? `Phone: ${trimmedPhone}` : '',
       fulfillment === 'delivery' && trimmedAddress
@@ -178,7 +183,7 @@ export function OrderBagDrawer({
       `Item Subtotal: ₹${itemsSubtotal}`,
       `Packing Charges: ₹${packingCharge}`,
       `Delivery Charge: ${
-        fulfillment === 'delivery' ? 'Excluded (Payable separately)' : 'Self Pickup (₹0)'
+        fulfillment === 'delivery' ? 'Excluded (Payable separately)' : 'Take-Away (₹0)'
       }`,
       `Total Payable: ₹${grandTotal}`,
       trimmedNotes ? `Instructions: ${trimmedNotes}` : '',
@@ -276,7 +281,7 @@ export function OrderBagDrawer({
                   <span className="font-medium text-[#856F39]">
                     {confirmedOrder.fulfillment === 'delivery'
                       ? 'Excluded'
-                      : 'Not Applicable (Pickup)'}
+                      : 'Not Applicable (Take-Away)'}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-semibold text-[#33251D] pt-2 border-t border-[#EFECE4]">
@@ -293,8 +298,8 @@ export function OrderBagDrawer({
                 <p>
                   <span className="font-medium text-[#33251D]">Mode:</span>{' '}
                   {confirmedOrder.fulfillment === 'delivery'
-                    ? `Local Delivery — ${confirmedOrder.address}`
-                    : 'Self Pickup at Royal Kitchen, Dombivli West'}
+                    ? `Home Delivery — ${confirmedOrder.address}`
+                    : 'Take-Away at Royal Kitchen Counter, Dombivli West'}
                 </p>
                 {confirmedOrder.notes && (
                   <p>
@@ -441,35 +446,35 @@ export function OrderBagDrawer({
               <form onSubmit={handleSubmit} className="bg-white border border-[#E6E1D6] rounded-xl p-5 space-y-4">
                 <div>
                   <h3 className="text-sm font-semibold text-[#33251D]">
-                    Order Details · Dombivli West
+                    Order Details · Take-Away &amp; Home Delivery Only
                   </h3>
                   <p className="text-xs text-[#665B54] mt-0.5">
-                    Pay via Cash or UPI upon delivery or counter pickup.
+                    No dine-in available. Pay via Cash or UPI on Home Delivery or at our Take-Away counter.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 p-1 bg-[#F4F1EA] rounded-lg">
+                <div className="grid grid-cols-2 gap-2 p-1 bg-[#F4F1EA] rounded-lg" role="group" aria-label="Order fulfillment mode">
                   <button
                     type="button"
-                    onClick={() => setFulfillment('delivery')}
+                    onClick={() => onOrderModeChange('delivery')}
                     className={`py-2 px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                       fulfillment === 'delivery'
                         ? 'bg-white text-[#33251D] shadow-sm'
                         : 'text-[#665B54] hover:text-[#33251D]'
                     }`}
                   >
-                    Local Delivery
+                    Home Delivery
                   </button>
                   <button
                     type="button"
-                    onClick={() => setFulfillment('pickup')}
+                    onClick={() => onOrderModeChange('takeaway')}
                     className={`py-2 px-3 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
-                      fulfillment === 'pickup'
+                      fulfillment === 'takeaway'
                         ? 'bg-white text-[#33251D] shadow-sm'
                         : 'text-[#665B54] hover:text-[#33251D]'
                     }`}
                   >
-                    Self Pickup
+                    Take-Away
                   </button>
                 </div>
 
@@ -551,7 +556,7 @@ export function OrderBagDrawer({
                   <div className="flex justify-between text-[#5C5048]">
                     <span>Delivery Charge</span>
                     <span className="font-medium text-[#856F39]">
-                      {fulfillment === 'delivery' ? 'Excluded' : 'Self Pickup (₹0)'}
+                      {fulfillment === 'delivery' ? 'Excluded' : 'Take-Away (₹0)'}
                     </span>
                   </div>
                   {fulfillment === 'delivery' && (
