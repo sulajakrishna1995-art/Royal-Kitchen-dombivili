@@ -1,0 +1,8 @@
+{
+  "name": "Remix Royal Kitchen — Dombivli West",
+  "description": "Official menu and online ordering website for Royal Kitchen in Dombivli West, featuring South Indian tiffin, curries, biryanis, breads, fast food, beverages, and desserts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
